@@ -43,6 +43,9 @@ def players_embed():
     )
     embed.set_thumbnail(
         url='https://risenfromashes.us/phpBB3/styles/digi_darkblue/theme/images/logo.png')
+    if not players:
+        embed.description = 'There are no players in game right now'
+        return embed
     middle = len(players) // 2
     pplayers1 = '{}'.format('\n'.join(['**{}**\n> score: {}\n> ping: {}\n'.
                                        format(player[0],
@@ -56,7 +59,10 @@ def players_embed():
                                        for player in players[middle:]]))
     logging.info(pplayers1)
     logging.info(pplayers2)
-    embed.add_field(name='🎮', value=pplayers1, inline=False)
+    # Discord rejects embed fields with an empty value, which happens
+    # for the first half when there is only one player.
+    if pplayers1:
+        embed.add_field(name='🎮', value=pplayers1, inline=False)
     embed.add_field(name='🕹', value=pplayers2, inline=False)
     return embed
 
